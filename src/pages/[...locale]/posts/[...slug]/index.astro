@@ -1,12 +1,37 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import { LOCALES } from "@/i18n";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostSlug } from "@/utils/getPostPaths";
+export const getStaticPaths = (async () => {
+  const allPosts = await getCollection("posts");
+  return LOCALES.flatMap(locale => {
+    const posts = getSortedPosts(allPosts, locale);
+    const adjacent = (post: (typeof posts)[number] | undefined) =>
+      post
+        ? { id: post.id, title: post.data.title, filePath: post.filePath }
+        : null;
+    return posts.map((post, index) => ({
+      params: {
+        locale: locale === "en" ? undefined : locale,
+        slug: getPostSlug(post.id, post.filePath),
+      },
+      props: {
+        post,
+        prevPost: adjacent(posts[index - 1]),
+        nextPost: adjacent(posts[index + 1]),
+      },
+    }));
+  });
+}) satisfies GetStaticPaths;
+import { type CollectionEntry, render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Datetime from "@/components/Datetime.astro";
 import Tag from "@/components/Tag.astro";
-import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
-import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { slugifyStr } from "@/utils/slugify";
 import EditPost from "./_components/EditPost.astro";
@@ -15,34 +40,6 @@ import BackButton from "./_components/BackButton.astro";
 import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import config from "@/config";
-
-export async function getStaticPaths() {
-  const posts = await getCollection("posts");
-  const sortedPosts = getSortedPosts(posts);
-
-  return sortedPosts.map((post, index) => ({
-    params: { slug: getPostSlug(post.id, post.filePath) },
-    props: {
-      post,
-      prevPost:
-        index > 0
-          ? {
-              id: sortedPosts[index - 1].id,
-              title: sortedPosts[index - 1].data.title,
-              filePath: sortedPosts[index - 1].filePath,
-            }
-          : null,
-      nextPost:
-        index < sortedPosts.length - 1
-          ? {
-              id: sortedPosts[index + 1].id,
-              title: sortedPosts[index + 1].data.title,
-              filePath: sortedPosts[index + 1].filePath,
-            }
-          : null,
-    },
-  }));
-}
 
 type AdjacentPost = {
   id: string;
@@ -136,6 +133,16 @@ const ogImage = ogImageUrl
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
     </div>
 
+    {
+      post.data.translated && (
+        <p class="text-muted-foreground mt-4 text-sm" data-pagefind-ignore>
+          {locale === "zh"
+            ? "本文由英文原文翻译。代码、公式与技术名称保留原文。"
+            : "Translated from the original article."}
+        </p>
+      )
+    }
+
     <article
       id="article"
       class:list={[
@@ -220,7 +227,8 @@ const ogImage = ogImageUrl
   addHeadingLinks();
 
   function attachCopyButtons() {
-    const copyButtonLabel = "Copy";
+    const isChinese = document.documentElement.lang === "zh";
+    const copyButtonLabel = isChinese ? "复制" : "Copy";
     const codeBlocks = Array.from(document.querySelectorAll("pre"));
 
     for (const codeBlock of codeBlocks) {
@@ -257,7 +265,7 @@ const ogImage = ogImageUrl
 
       await navigator.clipboard.writeText(text ?? "");
 
-      button.innerText = "Copied";
+      button.innerText = isChinese ? "已复制" : "Copied";
 
       setTimeout(() => {
         button.innerText = copyButtonLabel;

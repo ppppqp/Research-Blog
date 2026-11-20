@@ -16,3 +16,11 @@ for (const [path, mod] of Object.entries(modules)) {
 export function useTranslations(locale: string = "en"): UIStrings {
   return translations[locale] ?? translations["en"];
 }
+
+/** One static route per language; English retains its existing unprefixed URLs. */
+export const LOCALES = ["en", "zh"] as const;
+export function getLocalePaths() {
+  return LOCALES.map(locale => ({
+    params: { locale: locale === "en" ? undefined : locale },
+  }));
+}

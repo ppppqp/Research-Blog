@@ -10,6 +10,9 @@ const posts = defineCollection({
   schema: ({ image }) =>
     z.object({
       author: z.string().default(config.site.author),
+      lang: z.enum(["en", "zh"]).default("en"),
+      translationKey: z.string().optional(),
+      translated: z.boolean().default(false),
       pubDatetime: z.date(),
       modDatetime: z.date().optional().nullable(),
       title: z.string(),

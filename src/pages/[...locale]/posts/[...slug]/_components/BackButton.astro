@@ -31,7 +31,13 @@ const t = useTranslations(locale);
 
     const backUrl = sessionStorage.getItem("backUrl");
 
-    if (backUrl && backButton) {
+    const isChinese = document.documentElement.lang === "zh";
+    const backIsChinese = backUrl
+      ? new URL(backUrl, location.origin).pathname.startsWith(
+          `${import.meta.env.BASE_URL.replace(/\/$/, "")}/zh/`
+        )
+      : false;
+    if (backUrl && backButton && isChinese === backIsChinese) {
       backButton.href = backUrl;
     }
   }

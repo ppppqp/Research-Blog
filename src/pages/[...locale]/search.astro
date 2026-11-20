@@ -1,4 +1,6 @@
 ---
+import { getLocalePaths } from "@/i18n";
+export const getStaticPaths = getLocalePaths;
 import { getRelativeLocaleUrl } from "astro:i18n";
 import "@pagefind/default-ui/css/ui.css";
 import Layout from "@/layouts/Layout.astro";
@@ -35,8 +37,8 @@ const t = useTranslations(locale);
   <Main pageTitle={t.pages.searchTitle} pageDesc={t.pages.searchDesc}>
     <div
       id="pagefind-search"
-      transition:persist
       data-backurl={backUrl}
+      data-locale={locale}
       data-bundle-path={pagefindBundlePath}
     >
     </div>
@@ -78,6 +80,18 @@ const t = useTranslations(locale);
         element: "#pagefind-search",
         bundlePath,
         showImages: false,
+        translations:
+          pageFindSearch.dataset.locale === "zh"
+            ? {
+                placeholder: "搜索文章……",
+                zero_results: "未找到 [SEARCH_TERM] 的相关结果",
+                clear_search: "清除",
+                load_more: "加载更多",
+                searching: "搜索中……",
+                many_results: "找到 [COUNT] 条结果",
+                one_result: "找到 1 条结果",
+              }
+            : {},
         showSubResults: true,
         processTerm: function (term: string) {
           params.set("q", term); // Update the `q` parameter in the URL

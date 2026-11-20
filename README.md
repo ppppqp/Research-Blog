@@ -160,6 +160,33 @@ export default defineAstroPaperConfig({
 
 > See [this discussion](https://github.com/satnaing/astro-paper/discussions/334#discussioncomment-10139247) for adding AstroPaper to the Google Search Console.
 
+## 中英文内容维护
+
+站点使用 Astro 内置 i18n，英文网址保持不变，中文位于 `/zh/`。
+所有语言共用 `src/pages/[...locale]/` 中的页面，通过 `getStaticPaths()` 生成静态页面，
+不需要为每种语言复制页面模板。界面词条位于 `src/i18n/lang/en.ts` 和 `zh.ts`。
+
+英文文章继续保存在 `src/content/posts/` 原有目录中，省略 `lang` 时默认为 `en`。
+中文译文位于 `src/content/posts/zh/` 的对应目录，并包含：
+
+```yaml
+lang: zh
+translationKey: til/2025-06-19-mlir-1
+translated: true
+```
+
+`translationKey` 对应英文文章的 collection ID（路径小写、不含扩展名），
+用于文章语言切换和 `hreflang`。同一文章的不同语言应使用相同的 key。
+保留相同相对文件名可以生成对应网址；新增译文无需新增路由。
+`translated: true` 显示译文说明。日期、标签、代码和公式沿用原文，标题、简介与正文分别翻译。
+构建时按语言筛选文章，并分别生成 RSS 和 Pagefind 搜索索引。
+
+已有 28 篇已发布英文文章均有中文版；其中 TileLang 布局推导使用了仓库中已有的中文稿，
+原始草稿仍保留为草稿。译文由助手直接阅读内容生成，没有调用外部翻译服务。
+后续修改英文原文时，也应同步校对对应译文；构建过程不会调用翻译服务或覆盖人工修改。
+
+使用 `pnpm build` 检查并生成站点，使用 `pnpm preview` 本地预览。
+
 ## 🧞 Commands
 
 All commands are run from the root of the project, from a terminal:

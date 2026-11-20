@@ -1,4 +1,6 @@
 ---
+import { getLocalePaths } from "@/i18n";
+export const getStaticPaths = getLocalePaths;
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
@@ -23,7 +25,9 @@ if (!config.features.showArchives && notFoundUrl) {
 const t = useTranslations(locale);
 
 const posts = await getCollection("posts");
-const filteredPosts = posts.filter(postFilter);
+const filteredPosts = posts
+  .filter(post => post.data.lang === locale)
+  .filter(postFilter);
 const monthFormatter = new Intl.DateTimeFormat(locale, { month: "long" });
 ---
 

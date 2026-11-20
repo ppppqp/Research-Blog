@@ -29,6 +29,9 @@ export default {
   },
   home: {
     socialLinks: "Social Links",
+    intro:
+      "Blogging about systems, GPUs, compilers, and low-level programming.",
+    totalPosts: "Total posts",
     featured: "Featured",
     recentPosts: "Recent Posts",
     allPosts: "All Posts",

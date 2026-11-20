@@ -1,4 +1,6 @@
 ---
+import { getLocalePaths } from "@/i18n";
+export const getStaticPaths = getLocalePaths;
 import { getEntry, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
@@ -7,7 +9,10 @@ import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import config from "@/config";
 
-const about = await getEntry("pages", "about");
+const about = await getEntry(
+  "pages",
+  Astro.currentLocale === "zh" ? "about-zh" : "about"
+);
 
 if (!about) {
   throw new Error(

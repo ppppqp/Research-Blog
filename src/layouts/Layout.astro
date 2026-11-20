@@ -5,6 +5,8 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
+import { useTranslations } from "@/i18n";
+import { getLocaleLinks } from "@/utils/localeLinks";
 import "@/styles/global.css";
 
 type Props = {
@@ -18,7 +20,9 @@ const { site } = config;
 
 const {
   title = site.title,
-  description = site.description,
+  description = Astro.currentLocale === "zh"
+    ? useTranslations("zh").home.intro
+    : site.description,
   ogImage = resolveDefaultOgImagePath(config),
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
 } = Astro.props;
@@ -35,6 +39,11 @@ if (xProfile) {
     xHandle = undefined;
   }
 }
+
+const localeLinks = await getLocaleLinks(
+  Astro.url.pathname,
+  Astro.currentLocale ?? site.lang
+);
 
 const rssHref = getRelativeLocaleUrl(
   Astro.currentLocale ?? config.site.lang,
@@ -54,6 +63,19 @@ const rssHref = getRelativeLocaleUrl(
     <link rel="icon" type="image/svg+xml" href={getAssetPath("favicon.svg")} />
     <link rel="icon" href={getAssetPath("favicon.ico")} />
     <link rel="canonical" href={canonicalURL} />
+    {
+      localeLinks.map(link => (
+        <link
+          rel="alternate"
+          hreflang={link.lang === "zh" ? "zh-CN" : "en"}
+          href={new URL(link.href, Astro.site)}
+        />
+      ))
+    }
+    <meta
+      property="og:locale"
+      content={Astro.currentLocale === "zh" ? "zh_CN" : "en_US"}
+    />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Font -->

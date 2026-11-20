@@ -24,12 +24,13 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
+      i18n: { defaultLocale: "en", locales: { en: "en-US", zh: "zh-CN" } },
       filter: page =>
         config.features?.showArchives !== false || !page.endsWith("/archives/"),
     }),
   ],
   i18n: {
-    locales: ["en"],
+    locales: ["en", "zh"],
     defaultLocale: "en",
     routing: {
       prefixDefaultLocale: false,

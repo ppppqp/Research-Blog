@@ -17,7 +17,10 @@ export async function getStaticPaths() {
   );
 
   return posts.map(post => ({
-    params: { slug: getPostSlug(post.id, post.filePath) },
+    params: {
+      locale: post.data.lang === "en" ? undefined : post.data.lang,
+      slug: getPostSlug(post.id, post.filePath),
+    },
     props: post,
   }));
 }
