@@ -32,6 +32,7 @@ import Footer from "@/components/Footer.astro";
 import Datetime from "@/components/Datetime.astro";
 import Tag from "@/components/Tag.astro";
 import { getPostUrl } from "@/utils/getPostPaths";
+import { getLocaleLinks } from "@/utils/localeLinks";
 import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { slugifyStr } from "@/utils/slugify";
 import EditPost from "./_components/EditPost.astro";
@@ -55,6 +56,12 @@ type Props = {
 
 const { post, prevPost, nextPost } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
+const originalLocale = locale === "zh" ? "en" : "zh";
+const originalArticleUrl = post.data.translated
+  ? (await getLocaleLinks(Astro.url.pathname, locale)).find(
+      link => link.lang === originalLocale
+    )?.href
+  : undefined;
 
 const {
   title,
@@ -136,9 +143,37 @@ const ogImage = ogImageUrl
     {
       post.data.translated && (
         <p class="text-muted-foreground mt-4 text-sm" data-pagefind-ignore>
-          {locale === "zh"
-            ? "本文由英文原文翻译。代码、公式与技术名称保留原文。"
-            : "Translated from the original article."}
+          {locale === "zh" ? (
+            <>
+              本文由
+              {originalArticleUrl ? (
+                <a
+                  class="hover:text-accent underline"
+                  href={originalArticleUrl}
+                >
+                  英文原文
+                </a>
+              ) : (
+                "英文原文"
+              )}
+              翻译。代码、公式与技术名称保留原文。
+            </>
+          ) : (
+            <>
+              Translated from the{" "}
+              {originalArticleUrl ? (
+                <a
+                  class="hover:text-accent underline"
+                  href={originalArticleUrl}
+                >
+                  original article
+                </a>
+              ) : (
+                "original article"
+              )}
+              .
+            </>
+          )}
         </p>
       )
     }
